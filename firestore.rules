@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The learning app is local-only until a trusted score API is introduced.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,16 +1,28 @@
-# React + Vite
+# Debate Battle
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+中高生・英語学習者向けのディベート学習ゲーム。論題への個人的な賛否ではなく、与えられた立場を根拠とともに論じ、相手の発言に答えることを学びます。
 
-Currently, two official plugins are available:
+## 学習の流れ
+1. **ディベート入門**：14問（日英）でルール、AREA、根拠、誤謬、質疑、反論、比較、審判の役割を学びます。時間制限なし。誤答だけ復習できます。
+2. **AREA / Logic Link**：12論題×肯定・否定のカードで論理構築。AREAでは選択した主張に沿った質疑・反論・結論を練習。Logic Link は理由と例の関係だけを練習します。Easy/Medium/Hard は主に言語難易度。時間制限・画像理解は任意。
+3. **実践ディベート**：同じ端末を共有する授業用進行ツール。準備・双方の立論・質疑・反論・最終弁論、タイマー、メモ、審判の5項目ルーブリック。公式大会形式ではありません。相手や採点者は人間で、AI採点ではありません。
+4. **論点・単語学習**：従来の論点レビューと語彙クイズも利用できます。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+カードや具体例は教材用のサンプルであり、出典確認済みの証拠ではありません。実践では信頼できる証拠と出典を収集してください。従来の片側だけの質疑データはそのまま反対側に流用せず、選択した論点に基づくガイド問題を使用します。元の論題・カード・素材は保持しています。
 
-## React Compiler
+## 開発
+```sh
+npm ci
+npm run dev
+npm test
+npm run lint
+npm run build
+npm audit
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 安全性と本番反映前の注意
+- 旧実装はブラウザからFirestoreに任意スコア・名前・所在地を書き込んでいました。信頼できるサーバー採点がないため、公開ランキングを停止し、名前・所在地の登録を廃止しました。自己記録はブラウザ内だけで保存され、端末間同期されません。改変可能な自己記録であり、公的採点には使えません。
+- Firebase SDKと設定を削除しました。既存のFirestoreデータ・本番ルールは、このコード変更だけでは削除・変更されません。**対象プロジェクトがこのアプリ専用であることを確認し、既存サービスへの影響を確認してから** `firebase deploy --only firestore:rules` で拒否ルールを反映してください。既存データは管理者で別途精査し、保管または削除を判断してください。
+- Firebase Hosting / Vercel 向けに CSP、フレーム埋め込み拒否、権限ポリシー等を追加。自動Vercelデプロイ無効設定は保持しました。実配信でのヘッダーを確認してから本番に反映してください。
+- 今後、公開ランキングを再導入する場合は、本人認証・厳格なサーバー側検証・レート制限・不正防止・個人情報の最小化が必要です。
+- 依存パッケージの監査は更新時点のデータベースによる検査であり、未知の脆弱性や本番構成の安全性を保証しません。

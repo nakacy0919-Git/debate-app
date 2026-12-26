@@ -32,8 +32,9 @@ export function BattleBoard({ game }) {
       <div className="flex-1 h-full flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden bg-slate-950/50">
         
         {/* 相手からの攻撃・質問カード（自分が正解すると粉々に砕け散る！） */}
+        {gameState === 'closing' && <div className="rounded-xl border border-cyan-500/50 bg-slate-900 p-5 overflow-y-auto max-h-full w-full"><h2 className="font-bold text-cyan-300 mb-3">{langMode==='ja'?'自分の主張をまとめる':'Summarize your argument'}</h2>{tower.slice(0,expectedFlow.length).map(c=><p key={c.id} className="mb-2 text-slate-200">{langMode==='ja'?getLocalizedJP(c):(c.text?.[difficulty]||c.text)}</p>)}</div>}
         {rivalCard && (
-          <div className={`w-full max-w-4xl p-6 md:p-10 rounded-3xl border-4 shadow-[0_0_80px_rgba(220,38,38,0.5)] flex flex-col items-center text-center gap-4 bg-red-950/90 border-red-500 relative transition-all duration-300 z-10 ${showSuccessOverlay ? 'animate-shatter' : 'animate-in zoom-in-90 fade-in'}`}>
+          <div className={`w-full max-w-4xl p-3 md:p-8 max-h-full overflow-y-auto rounded-3xl border-4 shadow-[0_0_80px_rgba(220,38,38,0.5)] flex flex-col items-center text-center gap-4 bg-red-950/90 border-red-500 relative transition-all duration-300 z-10 ${showSuccessOverlay ? 'animate-shatter' : 'animate-in zoom-in-90 fade-in'}`}>
             <div className="flex items-center gap-3 mb-2">
               <AlertCircle className="w-8 h-8 md:w-10 md:h-10 text-red-400 animate-pulse"/>
               <span className="text-base md:text-lg font-black uppercase px-6 py-2 rounded-full bg-black/60 border border-red-500/50 text-red-400 shadow-inner tracking-widest">
@@ -47,7 +48,7 @@ export function BattleBoard({ game }) {
               </div>
             )}
 
-            <div className={`font-black text-rose-100 leading-relaxed drop-shadow-xl ${fontSize === 'xlarge' ? 'text-3xl md:text-5xl' : fontSize === 'large' ? 'text-2xl md:text-4xl' : 'text-xl md:text-3xl'}`}>
+            <div className={`font-black text-rose-100 leading-relaxed drop-shadow-xl ${fontSize === 'xlarge' ? 'text-3xl md:text-5xl' : fontSize === 'large' ? 'text-2xl md:text-4xl' : 'text-lg md:text-2xl'}`}>
               {langMode === 'ja' ? getLocalizedJP(rivalCard) : (rivalCard.text?.[difficulty] || rivalCard.text)}
             </div>
           </div>

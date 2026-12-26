@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, ArrowUpCircle, Lightbulb, Home } from 'lucide-react';
+import { pickText } from '../../utils/debateData';
 import { SmartText } from '../UI/SmartText';
 
 const ICONS = {
@@ -17,8 +18,8 @@ export const ReviewMode = ({ topic, onClose, showJapanese, langMode, difficulty 
     .filter(card => card.group !== 'fake') 
     .reduce((acc, card) => {
       if (!card.group) return acc;
-      if (!acc[card.group]) acc[card.group] = [];
-      acc[card.group].push(card);
+      if (!acc[card.stance + ':' + card.group]) acc[card.stance + ':' + card.group] = [];
+      acc[card.stance + ':' + card.group].push(card);
       return acc;
     }, {});
 
@@ -36,13 +37,14 @@ export const ReviewMode = ({ topic, onClose, showJapanese, langMode, difficulty 
       </header>
 
       <div className="flex-1 overflow-y-auto p-6 scroll-smooth">
+        <p className="mb-4 text-slate-300">{langMode==='ja'?'これらは論点の構成例です。具体例・事実・数値の出典は、実践前に確認しましょう。':'These are sample argument structures. Verify evidence and sources before using them in a real debate.'}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
           {Object.entries(groupedCards).map(([groupName, cards]) => {
             const stance = cards[0]?.stance;
             return (
-              <div key={groupName} className={`p-6 rounded-2xl border-t-4 shadow-xl ${stance === 'affirmative' ? 'bg-slate-900/80 border-blue-500' : 'bg-slate-900/80 border-red-500'}`}>
+              <div key={groupName.split(':')[1]} className={`p-6 rounded-2xl border-t-4 shadow-xl ${stance === 'affirmative' ? 'bg-slate-900/80 border-blue-500' : 'bg-slate-900/80 border-red-500'}`}>
                 <div className="flex justify-between items-center mb-6 pb-2 border-b border-white/10">
-                   <span className="font-mono text-slate-400 text-sm">Logic: {groupName}</span>
+                   <span className="font-mono text-slate-400 text-sm">Logic: {groupName.split(':')[1]}</span>
                    <span className={`px-3 py-1 rounded text-xs font-black uppercase ${stance === 'affirmative' ? 'bg-blue-600/20 text-blue-400' : 'bg-red-600/20 text-red-400'}`}>
                       {stance}
                    </span>
@@ -61,13 +63,13 @@ export const ReviewMode = ({ topic, onClose, showJapanese, langMode, difficulty 
                                <span className="text-[10px] font-black uppercase tracking-widest">{card.type}</span>
                             </div>
                             {langMode === 'ja' ? (
-                                <p className="font-bold text-lg text-white leading-relaxed">{card.textJP}</p>
+                                <p className="font-bold text-lg text-white leading-relaxed">{pickText(card.textJP,difficulty)}</p>
                             ) : (
                                 <>
                                   <p className="font-bold text-white leading-relaxed text-base">
                                       <SmartText text={displayText} vocabList={topic.vocabulary} />
                                   </p>
-                                  {showJapanese && <p className="mt-2 pt-2 border-t border-white/10 text-slate-400 text-sm">{card.textJP}</p>}
+                                  {showJapanese && <p className="mt-2 pt-2 border-t border-white/10 text-slate-400 text-sm">{pickText(card.textJP,difficulty)}</p>}
                                 </>
                             )}
                         </div>

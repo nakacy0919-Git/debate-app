@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { X, CheckCircle2, AlertTriangle, BrainCircuit, Play, Volume2 } from 'lucide-react';
 
 export function VocabDrill({ topics, onClose, playSound, ttsVoiceType }) {
@@ -8,12 +8,16 @@ export function VocabDrill({ topics, onClose, playSound, ttsVoiceType }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState(null);
+  const timeoutRef = useRef(null);
+  const locked = useRef(false);
+  useEffect(() => () => {clearTimeout(timeoutRef.current); window.speechSynthesis?.cancel();}, []);
 
   // 🗣️ 音声読み上げロジック（男女の声の判別）
   const speakWord = (wordText) => {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
       const utterance = new SpeechSynthesisUtterance(wordText);
       utterance.lang = 'en-US';
-      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en') && v.localService);
       
       if (voices.length > 0) {
           if (ttsVoiceType === 'male') {
@@ -22,7 +26,7 @@ export function VocabDrill({ topics, onClose, playSound, ttsVoiceType }) {
               utterance.voice = voices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('girl') || v.name.toLowerCase().includes('zira')) || voices[0];
           }
       }
-      window.speechSynthesis.speak(utterance);
+      if (voices.length) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); }
   };
 
   const startQuiz = (topic) => {
@@ -46,10 +50,12 @@ export function VocabDrill({ topics, onClose, playSound, ttsVoiceType }) {
     setQuizState('playing');
     
     // 最初の単語を読み上げ
-    setTimeout(() => speakWord(generatedQuestions[0].answer.word), 500);
+    timeoutRef.current = setTimeout(() => speakWord(generatedQuestions[0].answer.word), 500);
   };
 
   const handleAnswer = (selectedWord) => {
+    if (locked.current) return;
+    locked.current = true;
     const isCorrect = selectedWord.word === questions[currentIndex].answer.word;
     if (isCorrect) {
       playSound('correct'); setScore(prev => prev + 1); setFeedback('correct');
@@ -57,8 +63,8 @@ export function VocabDrill({ topics, onClose, playSound, ttsVoiceType }) {
       playSound('wrong'); setFeedback('wrong');
     }
 
-    setTimeout(() => {
-      setFeedback(null);
+    timeoutRef.current = setTimeout(() => {
+      locked.current = false; setFeedback(null);
       if (currentIndex + 1 < questions.length) {
         setCurrentIndex(prev => prev + 1);
         // 次の問題に進んだら自動で読み上げ

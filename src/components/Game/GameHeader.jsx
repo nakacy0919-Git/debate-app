@@ -1,24 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Home, Type, Menu, X, Image as ImageIcon, Maximize2 } from 'lucide-react';
 import { MAX_HP } from '../../constants';
 
 export function GameHeader({
-  goHome, playerHP, langMode, currentTopic, userStance, battleRounds,
-  gameState, currentRoundIndex, showJapanese, timerEnabled, timeProgress,
+  goHome, playerHP, langMode, currentTopic, userStance,
+  gameState, showJapanese, timerEnabled, timeProgress,
   setFontSize, setShowRules, setShowJapanese, playSound, combo, score,
-  imageSize, setImageSize // 💡 画像サイズ変更用
+  setImageSize // 💡 画像サイズ変更用
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scorePop, setScorePop] = useState(false);
-
-  useEffect(() => {
-    setScorePop(true);
-    const timer = setTimeout(() => setScorePop(false), 300);
-    return () => clearTimeout(timer);
-  }, [score]);
 
   return (
-    <div className="bg-slate-900/90 border-b border-cyan-900/50 p-3 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0 shadow-2xl relative z-40 backdrop-blur-md">
+    <div className="bg-slate-900/90 border-b border-cyan-900/50 p-2 md:p-4 flex flex-col md:flex-row items-center justify-between gap-2 shrink-0 shadow-2xl relative z-40 backdrop-blur-md">
       
       <div className="flex items-center gap-4 w-full md:w-1/4">
         <button onClick={goHome} className="p-2 md:p-3 bg-slate-800 hover:bg-rose-600 hover:text-white text-slate-300 rounded-xl transition-all shadow-md">
@@ -26,8 +19,8 @@ export function GameHeader({
         </button>
         <div className="flex-1 max-w-[200px]">
           <div className="flex justify-between text-[10px] md:text-xs font-black text-cyan-400 mb-1 tracking-widest drop-shadow-md">
-            <span>YOU (HP)</span>
-            <span>{playerHP} / {MAX_HP}</span>
+            <span>{timerEnabled ? "HP" : "PRACTICE"}</span>
+            <span>{timerEnabled ? `${playerHP} / ${MAX_HP}` : "∞"}</span>
           </div>
           <div className="h-3 md:h-4 bg-slate-800 rounded-full overflow-hidden border border-white/10 shadow-inner">
             <div 
@@ -42,7 +35,7 @@ export function GameHeader({
         <h2 className="font-black text-lg md:text-2xl text-white tracking-tight drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] leading-tight">
           {currentTopic.title}
         </h2>
-        <h3 className="font-bold text-xs md:text-sm text-cyan-300 opacity-90 drop-shadow-md mt-1 mb-3">
+        <h3 className="font-bold text-xs md:text-sm text-cyan-300 opacity-90 drop-shadow-md mt-1 mb-1">
           {currentTopic.titleJP}
         </h3>
         
@@ -69,11 +62,12 @@ export function GameHeader({
           <span className="text-[10px] font-black text-yellow-500 tracking-widest flex items-center gap-1">
              SCORE {combo > 1 && <span className="text-orange-400 text-[9px] bg-orange-950/80 px-1 rounded animate-pulse">{combo} COMBO!</span>}
           </span>
-          <span className={`text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)] transition-transform duration-300 ${scorePop ? 'scale-125' : 'scale-100'}`}>
+          <span className={`text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)] transition-transform duration-300`}>
             {score.toLocaleString()}
           </span>
         </div>
 
+        <button onClick={() => setShowRules(true)} aria-label="ルール / Rules" className="bg-slate-800 rounded-full p-2 text-cyan-300 font-bold">?</button>
         <div className="hidden md:flex gap-2">
             {/* 💡 わかりやすい「テキストサイズ変更」ボタン */}
             <button onClick={() => { playSound('click'); setFontSize(prev => prev === 'normal' ? 'large' : prev === 'large' ? 'xlarge' : 'normal'); }} className="relative p-2 md:p-3 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 rounded-full transition-colors border border-white/10 shadow-md group" title="テキストサイズ変更 (Text Size)">

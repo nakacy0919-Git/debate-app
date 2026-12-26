@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, AlertTriangle, Flame } from 'lucide-react';
 
 import { useSound } from './hooks/useSound';
@@ -11,6 +11,8 @@ import { HandPanel } from './components/Game/HandPanel';
 import { ResultScreen } from './components/Game/ResultScreen';
 import { RuleBook } from './components/Game/RuleBook';
 import { VocabDrill } from './components/Game/VocabDrill';
+import { Academy } from './components/Game/Academy';
+import { LiveDebate } from './components/Game/LiveDebate';
 import { ReviewMode } from './components/Game/ReviewMode';
 
 import { THEMES, FONT_SIZES } from './constants';
@@ -18,18 +20,21 @@ import { THEMES, FONT_SIZES } from './constants';
 export default function App() {
   const { playSound } = useSound();
   const game = useGameLogic(playSound);
+  const [learningScreen,setLearningScreen] = useState(null);
+  const [openBattle,setOpenBattle] = useState(false);
+  const isResizing = useRef(false);
 
   const {
     topics, gameState, isDrillMode, currentTopic, showRules, showSuccessOverlay,
     shake, fontSize, feedback, particles, goHome,
     playerHP, langMode, userStance, battleRounds, currentRoundIndex,
     showJapanese, timerEnabled, timeProgress, setFontSize, setShowRules, setShowJapanese,
-    bgmEnabled, bgmTrack, ttsVoiceType, combo, floatingTexts,
-    isResizing, imageSize, setImageSize
+    ttsVoiceType, combo, floatingTexts,
+    imageSize, setImageSize
   } = game;
 
   const theme = THEMES.techno;
-  const bgmRef = useRef(null);
+
   
   // 💡 リサイズ用のRef
   const containerRef = useRef(null);
@@ -38,41 +43,26 @@ export default function App() {
   const [isDragging, setIsDragging] = useState(false);
   const currentWidthRef = useRef(game.sidePanelWidth);
 
-  useEffect(() => {
-    const isPlayingGame = gameState !== 'start' && gameState !== 'gameover' && gameState !== 'result' && !isDrillMode;
-    
-    if (bgmEnabled && isPlayingGame) {
-        if (!bgmRef.current) {
-            bgmRef.current = new Audio(`/audio/${bgmTrack}.mp3`);
-            bgmRef.current.loop = true;
-        }
-        bgmRef.current.play().catch(e => console.log("BGM Play Error:", e));
-    } else {
-        if (bgmRef.current) {
-            bgmRef.current.pause();
-            bgmRef.current.currentTime = 0; 
-        }
-    }
-  }, [gameState, bgmEnabled, bgmTrack, isDrillMode]);
-
   // 💡 究極の超軽量リサイズ処理：ドラッグ中はReactを通さず直接幅を変え、フリーズを100%防ぐ
-  const startResizing = (e) => {
+  const startResizing = () => {
     isResizing.current = true;
     setIsDragging(true);
     document.body.style.userSelect = 'none'; // 文字選択を防ぐ
   };
 
-  const stopResizing = () => {
+  const setSidePanelWidth = game.setSidePanelWidth;
+  const sidePanelPos = game.sidePanelPos;
+  const stopResizing = useCallback(() => {
     if (isResizing.current) {
         isResizing.current = false;
         setIsDragging(false);
         document.body.style.userSelect = '';
         // 最後に手を離した時だけ、Reactのデータを更新する（負荷ゼロ）
-        game.setSidePanelWidth(currentWidthRef.current);
+        setSidePanelWidth(currentWidthRef.current);
     }
-  };
+  }, [setSidePanelWidth]);
 
-  const resize = (e) => {
+  const resize = useCallback((e) => {
     if (!isResizing.current || !containerRef.current) return;
     
     let clientX = e.clientX;
@@ -84,7 +74,7 @@ export default function App() {
     const containerRect = containerRef.current.getBoundingClientRect();
     let newWidthRatio;
 
-    if (game.sidePanelPos === 'left') {
+    if (sidePanelPos === 'left') {
         newWidthRatio = ((clientX - containerRect.left) / containerRect.width) * 100;
     } else {
         newWidthRatio = ((containerRect.right - clientX) / containerRect.width) * 100;
@@ -97,7 +87,7 @@ export default function App() {
             panelRef.current.style.width = `${newWidthRatio}%`;
         }
     }
-  };
+  }, [sidePanelPos]);
 
   // マウスが画面のどこに行っても追跡する
   useEffect(() => {
@@ -105,20 +95,25 @@ export default function App() {
     window.addEventListener('mouseup', stopResizing);
     window.addEventListener('touchmove', resize, { passive: false });
     window.addEventListener('touchend', stopResizing);
+    window.addEventListener('touchcancel', stopResizing);
 
     return () => {
       window.removeEventListener('mousemove', resize);
       window.removeEventListener('mouseup', stopResizing);
       window.removeEventListener('touchmove', resize);
       window.removeEventListener('touchend', stopResizing);
+      window.removeEventListener('touchcancel', stopResizing);
+      document.body.style.userSelect = '';
     };
-  }, [game.sidePanelPos]);
+  }, [resize, stopResizing]);
 
   if (topics.length === 0) return <div className="h-screen flex items-center justify-center bg-[#09090b] text-white">Loading...</div>;
+  if (learningScreen === 'academy') return <Academy langMode={langMode} onClose={() => setLearningScreen(null)} onContinue={() => { game.setGameMode("area"); game.setSelectedTopicId(topics[0].id); game.setUserStance("affirmative"); game.setDifficulty("easy"); game.setTimerEnabled(false); game.setBattleRounds(1); game.setImageMatchEnabled(false); setOpenBattle(true); setLearningScreen(null); }} onLive={() => setLearningScreen('live')} />;
+  if (learningScreen === 'live') return <LiveDebate topics={topics} langMode={langMode} onClose={() => setLearningScreen(null)} />;
   if (gameState === 'review') return <ReviewMode topic={currentTopic} onClose={() => { playSound('click'); goHome(); }} showJapanese={showJapanese} langMode={langMode} difficulty={game.difficulty || 'easy'} />;
 
   return (
-    <div className={`h-screen w-full ${theme.bg} ${theme.text} font-sans flex flex-col overflow-hidden relative ${FONT_SIZES[fontSize]} ${shake ? 'animate-shake' : ''}`}>
+    <div className={`h-[100dvh] w-full ${theme.bg} ${theme.text} font-sans flex flex-col overflow-hidden relative ${FONT_SIZES[fontSize]} ${shake ? 'animate-shake' : ''}`}>
       
       <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 z-0 pointer-events-none" style={{ backgroundImage: "url('/images/background.webp')" }}></div>
       <div className="absolute inset-0 bg-gradient-to-br from-[#0f172a]/90 via-[#1e1b4b]/80 to-[#0f172a]/90 z-0 pointer-events-none"></div>
@@ -150,7 +145,7 @@ export default function App() {
             ))}
         </div>
 
-        <StartScreen game={game} playSound={playSound} />
+        <StartScreen game={game} playSound={game.sfxEnabled ? playSound : () => {}} openBattle={openBattle} clearOpenBattle={() => setOpenBattle(false)} onAcademy={() => setLearningScreen('academy')} onLive={() => setLearningScreen('live')} />
 
         {gameState !== 'start' && (
           <GameHeader 
@@ -193,7 +188,7 @@ export default function App() {
             <div className="fixed inset-0 z-[9999] cursor-col-resize touch-none" />
         )}
 
-        {showRules && <RuleBook onClose={() => { playSound('click'); setShowRules(false); }} />}
+        {showRules && <RuleBook langMode={langMode} onClose={() => { playSound('click'); setShowRules(false); }} />}
         {isDrillMode && <VocabDrill topics={topics} onClose={() => { playSound('click'); game.setIsDrillMode(false); }} playSound={playSound} ttsVoiceType={ttsVoiceType} />}
 
         <ResultScreen 

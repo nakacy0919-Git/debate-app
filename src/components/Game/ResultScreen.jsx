@@ -50,7 +50,7 @@ export function ResultScreen({
         </div>
 
         <h2 className={`text-6xl md:text-8xl font-black text-white mb-6 mt-16 md:mt-10 tracking-tighter drop-shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 ${gameState === 'gameover' ? 'text-red-400' : 'text-cyan-400'}`}>
-            {gameState === 'gameover' ? 'DEFEAT' : 'VICTORY'}
+            {gameState === 'gameover' ? 'TRY AGAIN' : 'COMPLETED'}
         </h2>
 
         <div className="w-full max-w-xl bg-slate-900/80 rounded-3xl p-6 md:p-8 border border-white/20 mb-10 shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-10 delay-200">
@@ -84,7 +84,7 @@ export function ResultScreen({
                 <div className="flex justify-between items-end">
                     <span className="text-slate-400 font-bold text-xl uppercase tracking-widest">Total Score</span>
                     <div className="flex flex-col items-end">
-                        {isNewRecord && <span className="text-yellow-400 font-black text-sm animate-pulse mb-1 flex items-center gap-1"><Crown size={14}/> NEW RECORD!</span>}
+                        {isNewRecord && <span className="text-yellow-400 font-black text-sm animate-pulse mb-1 flex items-center gap-1"><Crown size={14}/> LOCAL BEST</span>}
                         <span className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-lg">
                             {score.toLocaleString()}
                         </span>
@@ -96,7 +96,7 @@ export function ResultScreen({
         {gameState === 'result' && leaderboard.length > 0 && (
             <div className="w-full max-w-3xl bg-slate-900/80 rounded-3xl p-6 md:p-8 border-2 border-yellow-500/50 mb-10 shadow-[0_0_30px_rgba(234,179,8,0.2)] backdrop-blur-md animate-in slide-in-from-bottom-10 delay-300">
                 <h3 className="text-2xl font-black text-yellow-400 mb-6 flex items-center justify-center gap-3 border-b border-white/10 pb-4 tracking-widest">
-                    <Crown className="w-8 h-8" /> LEADERBOARD <span className="text-sm text-slate-400 tracking-normal">({difficulty.toUpperCase()})</span>
+                    <Crown className="w-8 h-8" /> LOCAL RECORDS <span className="text-sm text-slate-400 tracking-normal">({difficulty.toUpperCase()})</span>
                 </h3>
                 <div className="space-y-3">
                     {leaderboard.map((record, index) => {
@@ -107,9 +107,9 @@ export function ResultScreen({
                                 <div className="flex items-center gap-4">
                                     <div className={`font-black text-xl w-8 text-center ${isCurrentPlay ? 'text-yellow-300' : ''}`}>{index + 1}</div>
                                     <div className="flex flex-col">
-                                        <div className={`font-bold text-lg md:text-xl truncate max-w-[150px] md:max-w-[200px] ${isCurrentPlay ? 'text-white' : ''}`}>{record.name}</div>
+                                        <div className={`font-bold text-lg md:text-xl truncate max-w-[150px] md:max-w-[200px] ${isCurrentPlay ? 'text-white' : ''}`}>{langMode==='ja'?'この端末':'This device'}</div>
                                         <div className={`text-xs flex items-center gap-1 mt-0.5 ${isCurrentPlay ? 'text-yellow-200' : 'text-slate-400'}`}>
-                                            <MapPin size={10}/> {record.location || record.country || 'Earth'}
+                                            <MapPin size={10}/> {langMode==='ja'?'端末内記録':'Local record'}
                                         </div>
                                     </div>
                                 </div>
@@ -127,7 +127,7 @@ export function ResultScreen({
         {correctCards.length > 0 && (
             <div className="w-full max-w-5xl bg-slate-900/80 rounded-2xl p-4 md:p-8 border border-white/20 mb-8 shadow-2xl backdrop-blur-md">
                 <h3 className="text-xl md:text-2xl font-black text-green-400 mb-6 flex items-center justify-center gap-2 border-b border-white/20 pb-4 drop-shadow-md">
-                    <CheckCircle2 className="w-6 h-6"/> Model Answer (模範解答)
+                    <CheckCircle2 className="w-6 h-6"/> Sample argument (主張の構成例)
                 </h3>
                 <div className="grid gap-4 md:gap-6">
                     {correctCards.map(card => {
@@ -191,14 +191,14 @@ export function ResultScreen({
                                         <div className={`text-xs font-black uppercase px-3 py-1 rounded bg-black/50 border border-white/10 shadow-inner w-fit mb-2 ${typeStyle.color}`}>
                                             {langMode === 'ja' ? typeStyle.labelJP : typeStyle.label}
                                         </div>
-                                        <div className={`font-bold text-slate-300 leading-normal md:leading-relaxed line-through opacity-80 ${textBaseClass}`}>
+                                        <div className={`font-bold text-slate-300 leading-normal md:leading-relaxed opacity-90 ${textBaseClass}`}>
                                             {langMode === 'ja' ? getLocalizedJP(card) : (typeof card.text === 'object' ? card.text[difficulty] : card.text)}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="bg-rose-950/80 p-4 rounded-xl border border-rose-500/50 text-rose-200 text-sm md:text-base font-bold flex items-start gap-3 shadow-inner">
                                     <AlertTriangle className="w-6 h-6 shrink-0 text-rose-400"/>
-                                    <p className="leading-relaxed">{explanation}</p>
+                                    <div><p className="leading-relaxed">{explanation}</p>{card.prompt && <p className="mt-2 text-slate-300">{langMode==='ja'?getLocalizedJP(card.prompt):(card.prompt.text?.[difficulty]||card.prompt.text)}</p>}{card.model && <p className="mt-2 text-emerald-200">{langMode==='ja'?'回答例：':'Model response: '}{langMode==='ja'?getLocalizedJP(card.model):(card.model.text?.[difficulty]||card.model.text)}</p>}</div>
                                 </div>
                             </div>
                         );
@@ -208,7 +208,7 @@ export function ResultScreen({
         )}
 
         <button onClick={goHome} className="px-12 py-5 bg-white text-slate-900 rounded-full font-black text-xl md:text-2xl hover:scale-105 transition-transform shadow-[0_0_50px_rgba(255,255,255,0.4)] mb-10">
-            PLAY AGAIN
+            {langMode==='ja'?'学習メニューへ':'Learning menu'}
         </button>
     </div>
   );

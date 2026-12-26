@@ -1,8 +1,4 @@
-// src/utils/dataLoader.js
-// topicsフォルダ内のJSONファイルをすべて読み込む
+import { normalizeTopic } from './debateData';
 const topicFiles = import.meta.glob('../data/topics/*.json', { eager: true });
-
-export const getAllTopics = () => {
-  // ファイルの中身を取り出して、ひとつの配列にまとめる
-  return Object.values(topicFiles).map(file => file.default || file);
-};
+const images = new Set(Object.keys(import.meta.glob('/public/images/*.webp')).map(path => path.replace('/public', '')));
+export const getAllTopics = () => Object.values(topicFiles).map(file => normalizeTopic(file.default || file, images));
