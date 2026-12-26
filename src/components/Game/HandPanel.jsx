@@ -1,5 +1,5 @@
 import React from 'react';
-import { Undo2, PanelLeftClose, PanelRightClose, CheckCircle2 } from 'lucide-react';
+import { PanelLeftClose, PanelRightClose, CheckCircle2 } from 'lucide-react';
 import { CARD_TYPES } from '../../constants';
 import { SmartText } from '../UI/SmartText';
 
@@ -7,7 +7,7 @@ export function HandPanel({ game, playSound }) {
   const {
     visibleHand, // 💡 抽出済みの手札を使う
     imageHand, gameState, handleCardSelect, handleImageSelect,
-    difficulty, langMode, currentTopic, handleUndo, tower, activeLogicGroup,
+    difficulty, langMode, currentTopic, tower,
     sidePanelPos, setSidePanelPos, imageSize, fontSize // 💡 テキストサイズを取得
   } = game;
 
@@ -47,15 +47,6 @@ export function HandPanel({ game, playSound }) {
             <span className="text-xs font-bold hidden xl:block">移動</span>
           </button>
 
-          <button 
-            onClick={() => { playSound('click'); handleUndo(); }} 
-            disabled={tower.length === 0 || isImagePhase} 
-            className="p-1.5 md:p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg disabled:opacity-30 disabled:hover:bg-transparent transition-colors flex items-center gap-1"
-            title="一手戻る (Undo)"
-          >
-            <Undo2 className="w-5 h-5" />
-            <span className="text-xs font-bold hidden xl:block">戻る</span>
-          </button>
         </div>
       </div>
 
@@ -66,8 +57,8 @@ export function HandPanel({ game, playSound }) {
             <span className="font-black text-cyan-300 drop-shadow-md">↑ 左の英文の内容に最も合っている画像を選びましょう！</span>
           ) : (
             <span className="font-black text-blue-300 drop-shadow-md text-sm md:text-base">
-              {gameState === 'construct' && tower.length === 0 && 'あなたの主張 (Assertion) を選びましょう！'}
-              {gameState === 'construct' && tower.length === 1 && 'その理由 (Reason) を選びましょう！'}
+              {gameState === 'construct' && tower.length === 0 && (game.gameMode === 'logic_link' ? '理由 (Reason) を選びましょう！' : 'あなたの主張 (Assertion) を選びましょう！')}
+              {gameState === 'construct' && tower.length === 1 && (game.gameMode === 'logic_link' ? '具体例 (Example) を選びましょう！' : 'その理由 (Reason) を選びましょう！')}
               {gameState === 'construct' && tower.length === 2 && '具体例 (Example) を選びましょう！'}
               {gameState === 'construct' && tower.length === 3 && '小結論 (Mini-Conclusion) を選びましょう！'}
               {gameState === 'cross_exam' && '相手の質問に対する的確な回答 (Answer) を選びましょう！'}
@@ -99,7 +90,7 @@ export function HandPanel({ game, playSound }) {
             /* 💡 修正：visibleHand を使う */
             visibleHand.map(card => {
               const typeStyle = CARD_TYPES[card.type] || CARD_TYPES.reason;
-              const isFaded = gameState === 'construct' && activeLogicGroup && card.group !== activeLogicGroup;
+              const isFaded = false;
               
               return (
                 <button 
