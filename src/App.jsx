@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CheckCircle2, AlertTriangle, Flame } from 'lucide-react';
 
 import { useSound } from './hooks/useSound';
@@ -6,6 +6,7 @@ import { useGameLogic } from './hooks/useGameLogic';
 
 import { StartScreen } from './components/Game/StartScreen';
 import { GameHeader } from './components/Game/GameHeader';
+import { MobileBattle } from './components/Game/MobileBattle';
 import { BattleBoard } from './components/Game/BattleBoard';
 import { HandPanel } from './components/Game/HandPanel';
 import { ResultScreen } from './components/Game/ResultScreen';
@@ -17,7 +18,16 @@ import { ReviewMode } from './components/Game/ReviewMode';
 
 import { THEMES, FONT_SIZES } from './constants';
 
+const compactQuery = '(max-width: 767px), (max-width: 1024px) and (orientation: portrait), (max-width: 1024px) and (max-height: 500px)';
+const subscribeCompact = handler => {
+  const media = window.matchMedia(compactQuery);
+  media.addEventListener('change', handler);
+  return () => media.removeEventListener('change', handler);
+};
+const getCompact = () => window.matchMedia(compactQuery).matches;
+
 export default function App() {
+  const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const { playSound } = useSound();
   const game = useGameLogic(playSound);
   const [learningScreen,setLearningScreen] = useState(null);
@@ -34,6 +44,8 @@ export default function App() {
   } = game;
 
   const theme = THEMES.techno;
+  const playing = !['start','gameover','result','review'].includes(gameState);
+  const mobileActive = compact && playing;
 
   
   // 💡 リサイズ用のRef
@@ -113,14 +125,14 @@ export default function App() {
   if (gameState === 'review') return <ReviewMode topic={currentTopic} onClose={() => { playSound('click'); goHome(); }} showJapanese={showJapanese} langMode={langMode} difficulty={game.difficulty || 'easy'} />;
 
   return (
-    <div className={`h-[100dvh] w-full ${theme.bg} ${theme.text} font-sans flex flex-col overflow-hidden relative ${FONT_SIZES[fontSize]} ${shake ? 'animate-shake' : ''}`}>
+    <div className={`h-[100dvh] w-full ${theme.bg} ${theme.text} font-sans flex flex-col overflow-hidden relative ${FONT_SIZES[fontSize]} ${shake && !mobileActive ? 'animate-shake' : ''}`}>
       
       <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 z-0 pointer-events-none" style={{ backgroundImage: "url('/images/background.webp')" }}></div>
       <div className="absolute inset-0 bg-gradient-to-br from-[#0f172a]/90 via-[#1e1b4b]/80 to-[#0f172a]/90 z-0 pointer-events-none"></div>
 
       <div className="relative z-10 flex flex-col h-full w-full overflow-hidden">
         
-        {showSuccessOverlay && (
+        {showSuccessOverlay && !mobileActive && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none animate-pop-in-out">
             <div className="w-48 h-48 md:w-72 md:h-72 bg-gradient-to-br from-green-400 via-emerald-500 to-teal-600 rounded-full flex items-center justify-center shadow-[0_0_80px_rgba(16,185,129,0.8)] border-4 border-white/40 backdrop-blur-md relative">
               <div className="absolute inset-0 rounded-full bg-white/20 animate-pulse"></div>
@@ -130,7 +142,7 @@ export default function App() {
         )}
 
         <div className="absolute inset-0 pointer-events-none z-[300] overflow-hidden">
-            {floatingTexts.map(t => (
+            {!mobileActive && floatingTexts.map(t => (
                 <div key={t.id} className="absolute flex flex-col items-center animate-float-up-burst" style={{ left: `${t.x}%`, top: `${t.y}%` }}>
                     {t.comboStr && (
                         <div className="text-orange-400 font-black text-xl md:text-3xl flex items-center gap-1 mb-1 drop-shadow-[0_0_15px_rgba(251,146,60,1)] animate-bounce">
@@ -147,7 +159,7 @@ export default function App() {
 
         <StartScreen game={game} playSound={game.sfxEnabled ? playSound : () => {}} openBattle={openBattle} clearOpenBattle={() => setOpenBattle(false)} onAcademy={() => setLearningScreen('academy')} onLive={() => setLearningScreen('live')} />
 
-        {gameState !== 'start' && (
+        {playing && !compact && (
           <GameHeader 
             goHome={() => { playSound('click'); goHome(); }}
             playerHP={playerHP} langMode={langMode} currentTopic={currentTopic}
@@ -160,7 +172,9 @@ export default function App() {
           />
         )}
 
-        {gameState !== 'start' && gameState !== 'gameover' && gameState !== 'result' && (
+        {mobileActive && <MobileBattle game={game} playSound={game.sfxEnabled ? playSound : () => {}} />}
+
+        {playing && !compact && (
           <div ref={containerRef} className={`flex-1 flex overflow-hidden relative game-core-layout ${game.sidePanelPos === 'left' ? 'flex-row-reverse' : 'flex-row'}`}>
             
             <div className="flex-1 overflow-hidden">
@@ -184,7 +198,7 @@ export default function App() {
         )}
 
         {/* 💡 ドラッグ中だけ画面全体を透明な下敷きで覆い、文字選択や画像の干渉を完全にブロック */}
-        {isDragging && (
+        {isDragging && !compact && (
             <div className="fixed inset-0 z-[9999] cursor-col-resize touch-none" />
         )}
 
@@ -201,10 +215,10 @@ export default function App() {
         />
 
         <div className="absolute inset-0 pointer-events-none z-[100] overflow-hidden">
-            {particles.map((p) => (<div key={p.id} className={`absolute rounded-full ${p.color} animate-particle shadow-lg`} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${10 * p.scale}px`, height: `${10 * p.scale}px`, '--tx': `${p.tx}px`, '--ty': `${p.ty}px` }} />))}
+            {!mobileActive && particles.map((p) => (<div key={p.id} className={`absolute rounded-full ${p.color} animate-particle shadow-lg`} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${10 * p.scale}px`, height: `${10 * p.scale}px`, '--tx': `${p.tx}px`, '--ty': `${p.ty}px` }} />))}
         </div>
         
-        {feedback && (
+        {feedback && !mobileActive && (
            <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[150] pointer-events-none w-full flex justify-center">
               <div className={`px-10 py-6 rounded-xl backdrop-blur-md text-white font-black text-2xl md:text-3xl shadow-[0_0_50px_rgba(0,0,0,0.8)] animate-in zoom-in flex items-center gap-4 ${feedback.type === 'damage' ? 'bg-red-600/90 border-4 border-red-400' : 'bg-blue-600/90 border-4 border-blue-400'}`}>
                  {feedback.type === 'damage' ? <AlertTriangle className="w-8 h-8 md:w-10 md:h-10 drop-shadow-md"/> : <CheckCircle2 className="w-8 h-8 md:w-10 md:h-10 drop-shadow-md"/>}<span className="drop-shadow-md">{feedback.msg}</span>
@@ -265,24 +279,6 @@ export default function App() {
 
         /* フリーズの原因だった恐ろしいCSSを完全に削除しました */
 
-        @media (max-width: 1024px) and (orientation: portrait), (max-width: 767px) {
-            .game-core-layout {
-                flex-direction: column !important;
-            }
-            .game-core-layout > div.flex-1 {
-                width: 100% !important;
-                height: 50% !important;
-                flex: none !important;
-            }
-            .game-hand-panel-container {
-                width: 100% !important;
-                height: 50% !important;
-                border-top: 4px solid rgba(6, 182, 212, 0.8) !important;
-            }
-            .game-resizer {
-                display: none !important;
-            }
-        }
       `}</style>
     </div>
   );

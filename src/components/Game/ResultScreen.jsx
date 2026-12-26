@@ -38,7 +38,7 @@ export function ResultScreen({
   return (
     <div className={`absolute inset-0 z-50 flex flex-col items-center p-4 md:p-6 backdrop-blur-3xl animate-in fade-in overflow-y-auto custom-scrollbar ${gameState === 'gameover' ? 'bg-red-950/95' : 'bg-[#0f172a]/95'}`}>
         
-        <div className="absolute top-4 right-4 md:top-8 md:right-8 flex gap-3 z-50">
+        <div className="w-full max-w-5xl flex justify-end shrink-0 gap-2 md:absolute md:w-auto md:top-8 md:right-8 z-50">
             <button onClick={() => { playSound('click'); setFontSize(prev => prev === 'normal' ? 'large' : prev === 'large' ? 'xlarge' : 'normal'); }} className="p-3 bg-slate-800/80 rounded-full border border-white/20 text-slate-300 hover:text-white hover:bg-slate-700 hover:scale-110 transition-all shadow-lg" title="Text Size">
                 <Type className="w-6 h-6" />
             </button>
@@ -49,26 +49,26 @@ export function ResultScreen({
             )}
         </div>
 
-        <h2 className={`text-6xl md:text-8xl font-black text-white mb-6 mt-16 md:mt-10 tracking-tighter drop-shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 ${gameState === 'gameover' ? 'text-red-400' : 'text-cyan-400'}`}>
+        <h2 className={`text-4xl sm:text-6xl md:text-8xl font-black text-white mb-4 md:mb-6 mt-2 md:mt-10 text-center break-words max-w-full shrink-0 tracking-tighter drop-shadow-[0_0_30px_rgba(255,255,255,0.3)] animate-in zoom-in-50 duration-500 ${gameState === 'gameover' ? 'text-red-400' : 'text-cyan-400'}`}>
             {gameState === 'gameover' ? 'TRY AGAIN' : 'COMPLETED'}
         </h2>
 
-        <div className="w-full max-w-xl bg-slate-900/80 rounded-3xl p-6 md:p-8 border border-white/20 mb-10 shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-10 delay-200">
+        <div className="w-full max-w-xl bg-slate-900/80 rounded-3xl p-4 md:p-8 border border-white/20 mb-5 md:mb-10 shrink-0 shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-10 delay-200">
             <div className="flex items-center justify-center gap-3 mb-6 border-b border-white/10 pb-4">
                 <Trophy className="w-8 h-8 text-yellow-400" />
                 <h3 className="text-3xl font-black text-white tracking-widest">RESULT</h3>
             </div>
             
             <div className="space-y-4 mb-6">
-                <div className="flex justify-between items-center text-slate-300 font-bold text-lg px-2">
+                <div className="flex justify-between items-center text-slate-300 font-bold text-sm sm:text-lg px-1 md:px-2 gap-2">
                     <span className="flex items-center gap-2"><Target className="w-5 h-5 text-blue-400"/> Base Score</span>
                     <span className="text-white">{scoreDetails.base.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-300 font-bold text-lg px-2">
+                <div className="flex justify-between items-center text-slate-300 font-bold text-sm sm:text-lg px-1 md:px-2 gap-2">
                     <span className="flex items-center gap-2"><Clock className="w-5 h-5 text-pink-400"/> Time Bonus</span>
                     <span className="text-white">+{scoreDetails.timeBonus.toLocaleString()}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-300 font-bold text-lg px-2">
+                <div className="flex justify-between items-center text-slate-300 font-bold text-sm sm:text-lg px-1 md:px-2 gap-2">
                     <span className="flex items-center gap-2"><Flame className="w-5 h-5 text-orange-400"/> Combo Bonus <span className="text-xs ml-1 text-slate-500">(Max {maxCombo})</span></span>
                     <span className="text-white">+{scoreDetails.comboBonus.toLocaleString()}</span>
                 </div>
@@ -81,11 +81,11 @@ export function ResultScreen({
             </div>
 
             <div className="border-t-4 border-slate-700 pt-6">
-                <div className="flex justify-between items-end">
+                <div className="flex justify-between items-end gap-2 flex-wrap">
                     <span className="text-slate-400 font-bold text-xl uppercase tracking-widest">Total Score</span>
                     <div className="flex flex-col items-end">
                         {isNewRecord && <span className="text-yellow-400 font-black text-sm animate-pulse mb-1 flex items-center gap-1"><Crown size={14}/> LOCAL BEST</span>}
-                        <span className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-lg">
+                        <span className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-lg">
                             {score.toLocaleString()}
                         </span>
                     </div>
@@ -94,8 +94,8 @@ export function ResultScreen({
         </div>
 
         {gameState === 'result' && leaderboard.length > 0 && (
-            <div className="w-full max-w-3xl bg-slate-900/80 rounded-3xl p-6 md:p-8 border-2 border-yellow-500/50 mb-10 shadow-[0_0_30px_rgba(234,179,8,0.2)] backdrop-blur-md animate-in slide-in-from-bottom-10 delay-300">
-                <h3 className="text-2xl font-black text-yellow-400 mb-6 flex items-center justify-center gap-3 border-b border-white/10 pb-4 tracking-widest">
+            <div className="w-full max-w-3xl bg-slate-900/80 rounded-3xl p-4 md:p-8 border-2 border-yellow-500/50 mb-5 md:mb-10 shrink-0 shadow-[0_0_30px_rgba(234,179,8,0.2)] backdrop-blur-md animate-in slide-in-from-bottom-10 delay-300">
+                <h3 className="text-lg sm:text-2xl font-black text-yellow-400 mb-4 flex flex-wrap items-center justify-center gap-2 border-b border-white/10 pb-4 tracking-widest">
                     <Crown className="w-8 h-8" /> LOCAL RECORDS <span className="text-sm text-slate-400 tracking-normal">({difficulty.toUpperCase()})</span>
                 </h3>
                 <div className="space-y-3">
@@ -103,8 +103,8 @@ export function ResultScreen({
                         const isCurrentPlay = record.score === score && index === leaderboard.findIndex(r => r.score === score);
                         
                         return (
-                            <div key={record.id} className={`flex items-center justify-between p-4 rounded-xl border ${isCurrentPlay ? 'bg-yellow-600/30 border-yellow-400 text-white shadow-[0_0_15px_rgba(250,204,21,0.5)] animate-pulse' : index === 0 ? 'bg-slate-800/80 border-yellow-500/50 text-yellow-400' : index === 1 ? 'bg-slate-800/60 border-slate-400/50 text-slate-300' : index === 2 ? 'bg-slate-800/40 border-orange-700/50 text-orange-400' : 'bg-slate-800/30 border-white/5 text-slate-400'}`}>
-                                <div className="flex items-center gap-4">
+                            <div key={record.id} className={`flex items-center justify-between gap-2 p-3 md:p-4 rounded-xl border ${isCurrentPlay ? 'bg-yellow-600/30 border-yellow-400 text-white shadow-[0_0_15px_rgba(250,204,21,0.5)] animate-pulse' : index === 0 ? 'bg-slate-800/80 border-yellow-500/50 text-yellow-400' : index === 1 ? 'bg-slate-800/60 border-slate-400/50 text-slate-300' : index === 2 ? 'bg-slate-800/40 border-orange-700/50 text-orange-400' : 'bg-slate-800/30 border-white/5 text-slate-400'}`}>
+                                <div className="flex items-center gap-2 min-w-0">
                                     <div className={`font-black text-xl w-8 text-center ${isCurrentPlay ? 'text-yellow-300' : ''}`}>{index + 1}</div>
                                     <div className="flex flex-col">
                                         <div className={`font-bold text-lg md:text-xl truncate max-w-[150px] md:max-w-[200px] ${isCurrentPlay ? 'text-white' : ''}`}>{langMode==='ja'?'この端末':'This device'}</div>
@@ -114,7 +114,7 @@ export function ResultScreen({
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <div className={`font-black text-2xl md:text-3xl tracking-wider ${isCurrentPlay ? 'text-yellow-300' : ''}`}>{record.score.toLocaleString()}</div>
+                                    <div className={`font-black text-xl md:text-3xl tracking-wider ${isCurrentPlay ? 'text-yellow-300' : ''}`}>{record.score.toLocaleString()}</div>
                                     <div className="text-xs opacity-60 font-mono">{record.date}</div>
                                 </div>
                             </div>
@@ -125,8 +125,8 @@ export function ResultScreen({
         )}
         
         {correctCards.length > 0 && (
-            <div className="w-full max-w-5xl bg-slate-900/80 rounded-2xl p-4 md:p-8 border border-white/20 mb-8 shadow-2xl backdrop-blur-md">
-                <h3 className="text-xl md:text-2xl font-black text-green-400 mb-6 flex items-center justify-center gap-2 border-b border-white/20 pb-4 drop-shadow-md">
+            <div className="w-full max-w-5xl bg-slate-900/80 rounded-2xl p-4 md:p-8 border border-white/20 mb-5 md:mb-8 shrink-0 shadow-2xl backdrop-blur-md">
+                <h3 className="text-lg md:text-2xl font-black text-green-400 mb-6 flex items-center justify-center gap-2 border-b border-white/20 pb-4 drop-shadow-md">
                     <CheckCircle2 className="w-6 h-6"/> Sample argument (主張の構成例)
                 </h3>
                 <div className="grid gap-4 md:gap-6">
@@ -170,8 +170,8 @@ export function ResultScreen({
         )}
 
         {mistakes && mistakes.length > 0 && (
-            <div className="w-full max-w-5xl bg-slate-900/80 rounded-2xl p-4 md:p-8 border border-white/20 mb-10 shadow-2xl backdrop-blur-md">
-                <h3 className="text-xl md:text-2xl font-black text-rose-400 mb-6 flex items-center justify-center gap-2 border-b border-white/20 pb-4 drop-shadow-md">
+            <div className="w-full max-w-5xl bg-slate-900/80 rounded-2xl p-4 md:p-8 border border-white/20 mb-5 md:mb-10 shrink-0 shadow-2xl backdrop-blur-md">
+                <h3 className="text-lg md:text-2xl font-black text-rose-400 mb-6 flex items-center justify-center gap-2 border-b border-white/20 pb-4 drop-shadow-md">
                     <Lightbulb className="w-6 h-6"/> Review (間違えた問題の解説)
                 </h3>
                 <div className="grid gap-4 md:gap-6">
@@ -207,7 +207,7 @@ export function ResultScreen({
             </div>
         )}
 
-        <button onClick={goHome} className="px-12 py-5 bg-white text-slate-900 rounded-full font-black text-xl md:text-2xl hover:scale-105 transition-transform shadow-[0_0_50px_rgba(255,255,255,0.4)] mb-10">
+        <button onClick={goHome} className="shrink-0 w-full max-w-sm px-6 py-4 bg-white text-slate-900 rounded-full font-black text-xl md:text-2xl hover:scale-105 transition-transform shadow-[0_0_50px_rgba(255,255,255,0.4)] mb-6">
             {langMode==='ja'?'学習メニューへ':'Learning menu'}
         </button>
     </div>
